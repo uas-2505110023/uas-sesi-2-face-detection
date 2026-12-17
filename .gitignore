@@ -1,0 +1,11 @@
+.env
+azure/secrets/
+*.pem
+*.crt
+*.key
+.htpasswd
+*.db
+*.db-wal
+*.db-shm
+data/
+__pycache__/
