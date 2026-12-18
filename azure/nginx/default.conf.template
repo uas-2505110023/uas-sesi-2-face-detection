@@ -28,7 +28,7 @@ server {
 
     resolver 127.0.0.11 valid=10s;
     set $dashboard http://dashboard:8000;
-    set $edge http://${JETSON_TS_IP}:80;
+    set $edge http://${JETSON_TS_IP}:8081;
 
     location = /nginx-health { access_log off; return 200 "ok\n"; }
     location / { proxy_pass $dashboard; }
