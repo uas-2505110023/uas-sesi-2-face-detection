@@ -1,0 +1,35 @@
+name: uas-cloud
+
+services:
+  dashboard:
+    build: ../dashboard
+    image: uas-dashboard:latest
+    container_name: dashboard
+    restart: always
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    container_name: gateway
+    restart: always
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      EDGE_TOKEN: ${EDGE_TOKEN:?isi EDGE_TOKEN}
+      JETSON_TS_IP: ${JETSON_TS_IP:?isi JETSON_TS_IP}
+      UAS_GROUP: ${UAS_GROUP:?isi UAS_GROUP}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./secrets:/etc/nginx/secrets:ro
+    depends_on:
+      dashboard: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsk", "https://127.0.0.1:8443/nginx-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
